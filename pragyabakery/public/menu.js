@@ -20,3 +20,22 @@ for (const [path, label] of categories) {
   item.append(link);
   menu.append(item);
 }
+
+const header = menu.closest(".hero");
+header.insertAdjacentHTML("afterbegin", `
+  <button class="cart-button" type="button" aria-label="View shopping cart"
+          aria-haspopup="dialog" aria-controls="shopping-cart">
+    <img src="cart-plus.svg" alt="" width="36" height="36">
+  </button>
+  <dialog id="shopping-cart" aria-labelledby="cart-heading">
+    <h2 id="cart-heading">Your cart</h2>
+    <p>Your cart is empty.</p>
+    <form method="dialog">
+      <button type="submit">Continue browsing</button>
+    </form>
+  </dialog>
+`);
+
+header.querySelector(".cart-button").addEventListener("click", () => {
+  header.querySelector("#shopping-cart").showModal();
+});

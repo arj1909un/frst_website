@@ -41,7 +41,7 @@ body {
 /* ── Hero ── */
 .hero {
   position: relative;
-  height: 480px;
+  min-height: 480px;
   background: url("https://images.unsplash.com/photo-1541781774459-bb2af2f05b55")
     center / cover no-repeat;
   display: flex;
@@ -64,7 +64,60 @@ body {
   position: relative;
   z-index: 1;
   text-align: center;
-  padding: 0 20px;
+  padding: 100px 20px 40px;
+}
+
+.cart-button {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff6ef;
+  box-shadow: 0 4px 16px rgba(60, 15, 28, 0.32);
+  cursor: pointer;
+}
+
+.cart-button:hover {
+  background: var(--color-white);
+}
+
+.cart-button:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+#shopping-cart {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: #fff6ef;
+  color: var(--color-text-main);
+  padding: 28px;
+  text-align: center;
+}
+
+#shopping-cart::backdrop {
+  background: rgba(60, 15, 28, 0.5);
+}
+
+#cart-heading {
+  margin: 0;
+}
+
+#shopping-cart button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 22px;
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+  font: inherit;
+  cursor: pointer;
 }
 
 .hero-content h1 {
@@ -135,13 +188,15 @@ nav li a:focus-visible {
 }
 
 @media (max-width: 760px) {
-  .hero {
-    height: auto;
-    min-height: 480px;
+  .cart-button {
+    top: 14px;
+    right: 14px;
+    width: 60px;
+    height: 60px;
   }
 
   .hero-content {
-    padding: 28px 12px;
+    padding: 84px 12px 28px;
   }
 
   .hero-content h1 {
@@ -175,9 +230,9 @@ h2 {
 /* ── Product grid ── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 28px;
-  padding: 20px 60px 60px;
+  padding: 20px clamp(16px, 5vw, 60px) 60px;
 }
 
 /* ── Product cards ── */
