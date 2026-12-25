@@ -1,5 +1,5 @@
 # -----------------------------
-# Node modules (for future React/Angular)
+# Dependencies
 # -----------------------------
 node_modules/
 
@@ -43,6 +43,7 @@ Thumbs.db
 # -----------------------------
 # Cache & temp files
 # -----------------------------
+.angular/
 .cache/
 .tmp/
 temp/
