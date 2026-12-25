@@ -1,0 +1,53 @@
+<button type="button" class="cart-button" (click)="open()" aria-haspopup="dialog"
+        [attr.aria-label]="'View shopping cart, ' + cart.count() + ' items'" aria-controls="shopping-cart">
+  <img src="cart-plus.svg" alt="" width="36" height="36">
+  @if (cart.count()) {
+    <span class="cart-count">{{ cart.count() }}</span>
+  }
+</button>
+
+<div role="status">
+  @if (added()) {
+    <div class="cart-notice">
+      <span>{{ added() }} added</span>
+      <button type="button" (click)="open()">View cart ({{ cart.count() }})</button>
+    </div>
+  }
+</div>
+
+<dialog #dialog id="shopping-cart" aria-labelledby="cart-heading">
+  <div class="cart-heading-row">
+    <h2 id="cart-heading">Your cart</h2>
+    <button class="cart-close" type="button" aria-label="Close cart" (click)="dialog.close()">×</button>
+  </div>
+  <ul class="cart-lines">
+    @for (line of cart.lines(); track line.product.id) {
+      <li class="cart-line">
+        <img [src]="line.product.image" alt="">
+        <div class="cart-description">
+          <strong>{{ line.product.name }}</strong>
+          <span>₹{{ line.product.price }} each</span>
+        </div>
+        <strong>₹{{ line.subtotal.toLocaleString('en-IN') }}</strong>
+        <div class="cart-actions">
+          <div class="stepper">
+            <button type="button" [disabled]="line.quantity === 1"
+                    [attr.aria-label]="'Decrease ' + line.product.name"
+                    (click)="cart.decrease(line.product)">−</button>
+            <span>{{ line.quantity }}</span>
+            <button type="button" [attr.aria-label]="'Increase ' + line.product.name"
+                    (click)="cart.add(line.product)">+</button>
+          </div>
+          <button class="remove" type="button" [attr.aria-label]="'Remove ' + line.product.name"
+                  (click)="cart.remove(line.product)">Remove</button>
+        </div>
+      </li>
+    }
+  </ul>
+  @if (!cart.count()) { <p class="empty-cart">Your cart is empty.</p> }
+  <div class="cart-total" aria-live="polite">
+    <span>Total</span>
+    <strong>₹{{ cart.total().toLocaleString('en-IN') }}</strong>
+  </div>
+  <button type="button" class="shop-button" (click)="dialog.close()">Continue browsing</button>
+</dialog>

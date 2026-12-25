@@ -1,57 +1,33 @@
-# Mom's Bakery 
-# 🍞 Bakery Website – Technical Overview
+# Dessert Trail
 
-## 📌 Project Summary
+Angular 21 storefront written in TypeScript, HTML and CSS. The site runs entirely in the browser. It has no backend, checkout or order submission.
 
-This project is a lightweight, web-based bakery website focused on simplicity, performance, and easy content management. It combines static frontend technologies with a robust CMS for dynamic content handling.
+## Run locally
 
-## ⚙️ Tech Stack
+Use Node.js 24 LTS and npm for the Angular development tools.
 
-* **Frontend:** HTML5, CSS3
-* **CMS:** WordPress
+```sh
+cd pragyabakery
+npm ci
+npm start
+```
 
-## 🚀 Key Features
+Open http://localhost:4200. Run `npm run build` for the production site.
 
-### 1. Static Web-Based Design
+## Static hosting
 
-* Built using pure **HTML and CSS only**
-* No JavaScript frameworks or heavy dependencies
-* Ensures:
+Upload the contents of `pragyabakery/dist/dessert-trail/browser/` to a static host. The app uses hash routes such as `#/cookies` so refreshing a category works without server rewrites. Existing links like `cookies.html` redirect to the matching route.
 
-  * Fast loading speed ⚡
-  * Better performance and SEO
-  * Easy deployment and maintenance
+To build a ZIP from the repository root use `bash package-site.sh` (requires zip) or `./package-site.ps1` in PowerShell. The scripts install locked dependencies, build the application and write `pragyabakery-site.zip`. The archive has index.html at its root.
 
-### 2. WordPress CMS Integration
+## Where to edit
 
-* WordPress is used as the backend content management system
-* Enables:
+- `pragyabakery/src/app/catalogue.ts` defines products, prices in whole rupees, category names, photos and customisation labels.
+- `src/app/storefront.html` under the same project contains the header, category menu and product cards.
+- `src/app/cart.service.ts` stores only product IDs and quantities in local storage. It calculates totals from the catalogue. With storage disabled the cart lasts until refresh.
+- `src/app/cart.html` and `src/app/cart.ts` handle the cart dialog and add confirmation.
+- `src/styles/style.css` contains the shared design. The hero image and fonts load from Unsplash and Google Fonts.
 
-  * Easy content updates without code changes
-  * Blog and product management
-  * Media handling (images, banners, etc.)
-* Decoupled approach: frontend remains simple while CMS handles dynamic content
+## Cart check
 
-## 🧩 Architecture Overview
-
-* Static frontend pages for UI rendering
-* WordPress backend for managing content
-* Data can be integrated via APIs or manual embedding depending on implementation
-
-
-
-## 📦 Build & Deployment
-* Build command in windows i.e. for local dev env. 
-- powershell -ExecutionPolicy Bypass -File .\package-site.ps1
-
-* CI/CD deployment script. 
-- name: Package static site
-- run: bash ./package-site.sh
-
-* Can be hosted on any static hosting platform (e.g., GitHub Pages, Netlify)
-* WordPress hosted separately on a server
-
-## 🎯 Goal
-
-To create a clean, fast, and easily manageable bakery website with minimal complexity and maximum usability.
-
+Add one Classic Vanilla Cake and one Choco Chip Cookies from Home. Add the same cookies again from Cookies. The cart should have three items in two lines for ₹997. Increase the cake quantity to two (₹1,596), reload and remove the cookies (₹1,198). Remove the cakes to return to the empty state.

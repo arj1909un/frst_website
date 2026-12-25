@@ -1,0 +1,51 @@
+<header class="hero">
+  <app-cart #basket />
+  <div class="hero-content">
+    <h1>Dessert Trail</h1>
+    <p class="hero-sub">Fresh &nbsp;•&nbsp; Handmade &nbsp;•&nbsp; Delicious</p>
+    <nav aria-label="Bakery menu">
+      <ul>
+        <li><a routerLink="/" [attr.aria-current]="category ? null : 'page'">Home</a></li>
+        @for (link of menu; track link.slug) {
+          <li><a [routerLink]="['/', link.slug]">{{ link.name }}</a></li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h2>{{ category?.name ?? 'Our Bestsellers' }}</h2>
+  <p class="subtitle">
+    @if (!items.length) {
+      No products listed yet.
+    } @else if (category?.slug === 'cookies') {
+      Baked fresh, every morning
+    } @else {
+      Handcrafted with love, every single day
+    }
+  </p>
+  @if (items.length) {
+    <div class="grid">
+      @for (product of items; track product.id) {
+        <article class="item">
+          <img [src]="product.image" [alt]="product.name">
+          @if (product.customisable) {
+            <div class="item-tag-wrap"><span class="item-tag">Customisable</span></div>
+          }
+          <p class="item-name">{{ product.name }}</p>
+          @if (category && (product.categoryNote || product.note)) {
+            <p><i>{{ product.categoryNote || product.note }}</i></p>
+          } @else if (product.note) {
+            <span class="item-note">{{ product.note }}</span>
+          }
+          <p class="price">₹{{ product.price }}</p>
+          <button type="button" class="shop-button add-to-cart"
+                  [attr.aria-label]="'Add to cart: ' + product.name"
+                  (click)="basket.add(product)">Add to cart</button>
+        </article>
+      }
+    </div>
+  }
+</main>
+<footer>Contact info: 9689429795</footer>
