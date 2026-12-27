@@ -1,51 +1,129 @@
-<header class="hero">
-  <app-cart #basket />
+<header class="hero" [class.inner-hero]="page !== 'home'">
+  <app-cart #basket [username]="instagramHandle"/>
   <div class="hero-content">
-    <h1>Dessert Trail</h1>
+    <button class="donut" type="button" (click)="paused.set(!paused())"
+            [attr.aria-label]="paused() ? 'Play donut animation' : 'Pause donut animation'"
+            [title]="paused() ? 'Play donut animation' : 'Pause donut animation'">
+      <img [src]="paused() ? 'assets/bakery/still.webp' : 'assets/bakery/spin.webp'" width="92" height="92" alt="">
+    </button>
+    <h1><a routerLink="/">Dessert Trail</a></h1>
     <p class="hero-sub">Fresh &nbsp;•&nbsp; Handmade &nbsp;•&nbsp; Delicious</p>
     <nav aria-label="Bakery menu">
-      <ul>
-        <li><a routerLink="/" [attr.aria-current]="category ? null : 'page'">Home</a></li>
+      <ul #nav>
+        <li><a routerLink="/" [attr.aria-current]="page === 'home' ? 'page' : null">Home</a></li>
         @for (link of menu; track link.slug) {
-          <li><a [routerLink]="['/', link.slug]">{{ link.name }}</a></li>
+          <li><a [routerLink]="['/', link.slug]" [attr.aria-current]="category?.slug === link.slug ? 'page' : null">{{ link.name }}</a></li>
         }
       </ul>
     </nav>
   </div>
 </header>
-
 <main>
-  <h2>{{ category?.name ?? 'Our Bestsellers' }}</h2>
-  <p class="subtitle">
-    @if (!items.length) {
-      No products listed yet.
-    } @else if (category?.slug === 'cookies') {
-      Baked fresh, every morning
+  @if (page !== 'custom-cakes') {
+    <section class="shelf" aria-labelledby="collection">
+      <h2 id="collection">{{ category?.name ?? (page === 'menu' ? 'All Bakes' : 'Our Bestsellers') }}</h2>
+      <p class="subtitle">
+        @if (page === 'menu') { Explore all seven categories. }
+        @else if (items[0].sample) { Sample menu · Prices and availability to be confirmed }
+        @else if (category?.slug === 'cookies') { Baked fresh, every morning }
+        @else { Handcrafted with love, every single day }
+      </p>
+      <div class="row-wrap">
+        @if (page === 'home' && prev()) {
+          <button class="move back" aria-label="Previous bestsellers" (click)="slide(-1)">‹</button>
+        }
+        <div #rail class="grid" [class.slider]="page === 'home'" (scroll)="checkScroll()" (window:resize)="checkScroll()">
+          @for (product of items; track product.id) {
+            <article class="item">
+              <button class="inspect" type="button" [attr.aria-label]="'Details for ' + product.name"
+                      (click)="selected.set(product); detail.showModal()">
+                <img [src]="product.image" [alt]="product.name" width="230" height="188">
+                @if (product.customisable) { <span class="item-tag">Customisable</span> }
+                @if (product.sample && page === 'menu') { <span class="item-tag">Sample</span> }
+                <span class="item-name">{{ product.name }}</span>
+              </button>
+              @if (category && !product.sample && (product.categoryNote || product.note)) {
+                <small>{{ product.categoryNote || product.note }}</small>
+              }
+              <div class="buy">
+                <span class="price">₹{{ product.price }}</span>
+                <button type="button" class="shop-button add-to-cart" [attr.aria-label]="'Add to cart: ' + product.name"
+                        (click)="basket.add(product)">Add <span aria-hidden="true">+</span></button>
+              </div>
+            </article>
+          }
+        </div>
+        @if (page === 'home' && next()) {
+          <button class="move forward" aria-label="Next bestsellers" (click)="slide(1)">›</button>
+        }
+      </div>
+    </section>
+    @if (page === 'home') {
+      <section class="categories" aria-label="Browse the bakery">
+        <h2>Shop by Category</h2>
+        <div class="tiles">
+          @for (tile of tiles; track tile.slug) {
+            <a [routerLink]="'/' + tile.slug"><img [src]="tile.image" alt="" loading="lazy">{{ tile.name }}</a>
+          }
+          <a routerLink="/custom-cakes"><img src="assets/bakery/custom.webp" alt="" loading="lazy">Custom Cakes</a>
+          <a routerLink="/menu"><img src="assets/images/pastries/download (3).jpeg" alt="" loading="lazy">All Bakes</a>
+        </div>
+      </section>
+      <section class="story">
+        <img src="assets/bakery/story.webp" loading="lazy" alt="A chocolate chip cookie being pulled apart in the kitchen">
+        <div>
+          <h2>From Pragya’s kitchen</h2>
+          <p>Dessert Trail is Pragya’s home bakery. She bakes in small batches, from cookies for your afternoon chai to cakes made just for your celebration.</p>
+          <a class="text-link" routerLink="/custom-cakes">Plan a custom cake →</a>
+        </div>
+      </section>
     } @else {
-      Handcrafted with love, every single day
+      <div class="backlinks">
+        <a routerLink="/">← Home</a>
+        @if (category) { <a routerLink="/menu">All bakes →</a> }
+        @if (!category || category.slug === 'cakes') { <a routerLink="/custom-cakes">Custom cakes →</a> }
+      </div>
     }
-  </p>
-  @if (items.length) {
-    <div class="grid">
-      @for (product of items; track product.id) {
-        <article class="item">
-          <img [src]="product.image" [alt]="product.name">
-          @if (product.customisable) {
-            <div class="item-tag-wrap"><span class="item-tag">Customisable</span></div>
+    <dialog class="details" #detail aria-labelledby="details-title">
+      <button class="close-detail" aria-label="Close details" (click)="detail.close()">×</button>
+      @if (selected(); as p) {
+        <img [src]="p.image" [alt]="p.name">
+        <div>
+          <h2 id="details-title">{{ p.name }}</h2>
+          @if (p.sample) { <small>Sample product · Confirm with Pragya</small> }
+          @if (p.categoryNote || p.note) { <p>{{ p.categoryNote || p.note }}</p> }
+          @if (p.customisable) {
+            <p><a class="text-link" routerLink="/custom-cakes">Ask about a custom design →</a></p>
           }
-          <p class="item-name">{{ product.name }}</p>
-          @if (category && (product.categoryNote || product.note)) {
-            <p><i>{{ product.categoryNote || product.note }}</i></p>
-          } @else if (product.note) {
-            <span class="item-note">{{ product.note }}</span>
-          }
-          <p class="price">₹{{ product.price }}</p>
-          <button type="button" class="shop-button add-to-cart"
-                  [attr.aria-label]="'Add to cart: ' + product.name"
-                  (click)="basket.add(product)">Add to cart</button>
-        </article>
+          <button class="shop-button" (click)="detail.close(); basket.add(p)">Add to cart · ₹{{ p.price }}</button>
+        </div>
       }
-    </div>
+    </dialog>
+  } @else {
+    <section class="custom">
+      <img src="assets/bakery/custom.webp" alt="Pink cake with piped buttercream and cherries">
+      <div>
+        <h2>Custom Cakes</h2>
+        <p>Tell Pragya what you’re celebrating. Prepare a message here, then send it on Instagram for a quote.</p>
+        <form #form (submit)="prepare($event, form)" (input)="draft.set('')">
+          <label>Occasion<input name="Occasion" placeholder="Birthday, anniversary…" required maxlength="70"></label>
+          <label>Flavour<input name="Flavour" placeholder="Vanilla, chocolate…" maxlength="80"></label>
+          <label>Servings<input name="Servings" type="number" min="1" max="999" placeholder="8"></label>
+          <label>Date needed<input name="Date" type="date"></label>
+          <label class="full">Design notes<textarea name="Design" rows="2" maxlength="350" placeholder="Colours, decorations, message on the cake…"></textarea></label>
+          <button class="shop-button full">Prepare message</button>
+        </form>
+        @if (draft()) { <app-message [username]="instagramHandle" [text]="draft()" /> }
+      </div>
+    </section>
+    <div class="backlinks"><a routerLink="/">← Home</a><a routerLink="/cakes">Browse cakes →</a></div>
   }
 </main>
-<footer>Contact info: 9689429795</footer>
+@if (instagramHandle) {
+  <footer>
+    <span>For orders and enquiries, message us on Instagram</span>
+    <a [href]="'https://www.instagram.com/' + instagramHandle + '/'" target="_blank" rel="noopener noreferrer">
+      {{ '@' + instagramHandle }} <span aria-hidden="true">↗</span>
+    </a>
+  </footer>
+}

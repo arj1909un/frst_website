@@ -17,6 +17,8 @@ const routes: Routes = [
     path: category.slug, component: Storefront, data: { category },
     title: category.name + ' • Dessert Trail'
   })),
+  { path: 'menu', component: Storefront, data: { page: 'menu' }, title: 'All Bakes • Dessert Trail' },
+  { path: 'custom-cakes', component: Storefront, data: { page: 'custom-cakes' }, title: 'Custom Cakes • Dessert Trail' },
   { path: '**', redirectTo: '' }
 ];
 

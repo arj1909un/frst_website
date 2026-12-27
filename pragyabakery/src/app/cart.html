@@ -26,7 +26,7 @@
         <img [src]="line.product.image" alt="">
         <div class="cart-description">
           <strong>{{ line.product.name }}</strong>
-          <span>₹{{ line.product.price }} each</span>
+          <span>₹{{ line.product.price }} each {{ line.product.sample ? '· Sample' : '' }}</span>
         </div>
         <strong>₹{{ line.subtotal.toLocaleString('en-IN') }}</strong>
         <div class="cart-actions">
@@ -46,8 +46,15 @@
   </ul>
   @if (!cart.count()) { <p class="empty-cart">Your cart is empty.</p> }
   <div class="cart-total" aria-live="polite">
-    <span>Total</span>
+    <span>Estimated total</span>
     <strong>₹{{ cart.total().toLocaleString('en-IN') }}</strong>
   </div>
-  <button type="button" class="shop-button" (click)="dialog.close()">Continue browsing</button>
+  @if (cart.count() && username()) {
+    @if (showMessage()) {
+      <app-message [text]="summary()" [username]="username()" />
+    } @else {
+      <button type="button" class="shop-button" (click)="showMessage.set(true)">Prepare Instagram enquiry</button>
+    }
+  }
+  <button type="button" class="continue" (click)="dialog.close()">Continue browsing</button>
 </dialog>

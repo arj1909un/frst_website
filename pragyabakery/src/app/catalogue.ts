@@ -2,7 +2,7 @@ export const categories = [
   { slug: 'donuts', name: 'Donuts' },
   { slug: 'cakes', name: 'Cakes' },
   { slug: 'cookies', name: 'Cookies' },
-  { slug: 'tea-time-cakes', name: 'Tea time Cakes' },
+  { slug: 'tea-time-cakes', name: 'Tea-Time Cakes' },
   { slug: 'cake-jars', name: 'Cake Jars' },
   { slug: 'muffins', name: 'Muffins' },
   { slug: 'brownies', name: 'Brownies' }
@@ -19,6 +19,7 @@ export interface Product {
   customisable?: boolean;
   note?: string;
   categoryNote?: string;
+  sample?: boolean;
 }
 
 export const products: readonly Product[] = [
@@ -52,5 +53,21 @@ export const products: readonly Product[] = [
     id: 'coconut', name: 'Coconut Cookies', category: 'cookies',
     image: 'assets/images/cookies/download (1).jpeg', price: 179,
     note: 'With Desiccated Coconut'
-  }
+  },
+  // Proposed additions for preview. Confirm names, prices and photos with the bakery.
+  sample('strawberry', 'donuts', 'Strawberry Sprinkle', 99, 'Strawberry glaze and a shower of rainbow sprinkles.'),
+  sample('chocolate-glaze', 'donuts', 'Chocolate Glaze', 109, 'A dark chocolate glaze with a smooth chocolate drizzle.'),
+  sample('cinnamon', 'donuts', 'Cinnamon Sugar', 89, 'A light ring tossed in cinnamon sugar.'),
+  sample('brownie', 'brownies', 'Fudge Brownie', 129, 'A crinkled top and a dense dark chocolate centre.'),
+  sample('walnut-brownie', 'brownies', 'Walnut Brownie', 149, 'Toasted walnuts folded through chocolate brownie batter.'),
+  sample('lemon', 'tea-time-cakes', 'Lemon Drizzle Loaf', 349, 'A soft lemon loaf with a tangy citrus glaze.'),
+  sample('banana', 'tea-time-cakes', 'Banana Walnut Loaf', 379, 'Ripe bananas, toasted walnuts and a tender crumb.'),
+  sample('blueberry', 'muffins', 'Blueberry Crumble Muffin', 119, 'Blueberries tucked under a buttery crumble topping.'),
+  sample('chocolate-muffin', 'muffins', 'Chocolate Chunk Muffin', 119, 'Cocoa muffin with pockets of melted chocolate.'),
+  sample('chocolate-jar', 'cake-jars', 'Chocolate Truffle Jar', 199, 'Layers of cocoa cake and silky chocolate ganache.'),
+  sample('blueberry-jar', 'cake-jars', 'Blueberry Cheesecake Jar', 219, 'A biscuit base, cheesecake cream and blueberry compote.')
 ];
+
+function sample(id: string, category: Category['slug'], name: string, price: number, note: string): Product {
+  return { id, category, name, price, note, image: 'assets/bakery/' + id + '.webp', sample: true };
+}
